@@ -1,0 +1,102 @@
+%% SPDX-License-Identifier: MIT
+%% Copyright (c) 2026 Shimji
+%% =====================================================================
+%%  main.tex  —  Sci-fi / fantasy manuscript template (blank structure)
+%%  Compiler: pdfLaTeX (Overleaf default), XeLaTeX or LuaLaTeX; run three times
+%% =====================================================================
+%  openany: chapters start on the next page, so no blank pages.
+%  Change to openright for the classic "chapters on a right-hand page".
+\documentclass[11pt, twoside, openany]{memoir}
+
+%  Options: [pocket]      5 x 8 in instead of 6 x 9 in
+%           [screen]      red links for the screen PDF
+%           [nodropcaps]  no decorative initials
+%           [manuscript]  agent / editor submission draft
+\usepackage{manuscript}
+
+%% ----- Book details ---------------------------------------------------
+\booktitle{Apotheosis}
+\shorttitle{Apotheosis}            % recto running head
+\booksubtitle{}
+\bookseries{A Cautionary Tale}
+\bookauthor[Marais]{C. Marais}        % [surname] for the draft header
+\bookpublisher{The Charred Eye}
+\bookyear{2026}
+\wordcount{120,000}                   % draft title page only
+\authorcontact{email@example.com}     % draft title page only
+
+\begin{document}
+
+%% =====================================================================
+%%  FRONT MATTER
+%% =====================================================================
+\frontmatter
+\pagestyle{empty}
+
+\fulltitlepage
+%  Logo and disclaimers at the top, copyright details at the foot.
+\begin{logopage}{half-title-logo}{%
+\textit{\thebooktitle} is unofficial Fan Content permitted under the Fan
+Content Policy. Not approved/endorsed by Wizards. Portions of the materials
+used are property of Wizards of the Coast. \textcopyright{}Wizards of the
+Coast LLC.
+
+Dungeons \& Dragons and its logos are trademarks of Wizards of the Coast LLC.
+
+Made for personal use. Not for sale.}
+\textit{\thebooktitle}\\
+Copyright \textcopyright\ 2026 by \thebookauthor. All rights reserved.
+
+This is a work of fiction. Names, characters, places and events are
+products of the author's imagination. Any resemblance to actual persons,
+living or dead, is coincidental.
+
+ISBN 000-0-0000000-0-0
+
+Cover art by Name Surname. Maps by Name Surname.
+
+The Charred Eye\\ City, Country
+
+First edition
+\end{logopage}
+
+\dedication{}
+
+\landscapemap{map-landscape}      % landscape map page (replaces the epigraph)
+
+\tableofcontents*
+
+
+%% =====================================================================
+%%  MAIN MATTER  (one file per chapter keeps things tidy)
+%% =====================================================================
+\mainmatter
+\pagestyle{novel}
+
+\input{chapters/00-prologue}
+
+%  \partepigraph[Source]{Quote}     optional, before a part
+\part{}
+\input{chapters/01-chapter}
+\input{chapters/02-chapter}
+
+\part{}
+\input{chapters/03-chapter}
+
+\chapter*{Epilogue}
+\addcontentsline{toc}{chapter}{Epilogue}
+
+%% =====================================================================
+%%  BACK MATTER
+%% =====================================================================
+\backmatter
+\pagestyle{novel}
+\input{chapters/90-appendices}
+
+\backsection{Acknowledgements}
+
+\backsection{About the Author}
+
+\colophon{\allcaps{\thebooktitle}}
+
+\end{document}
