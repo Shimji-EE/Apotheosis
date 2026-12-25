@@ -1,0 +1,623 @@
+%% SPDX-License-Identifier: MIT
+%% Copyright (c) 2026 Shimji
+%% =====================================================================
+%%  manuscript.sty  —  sci-fi / fantasy novel style, sister of chapbook.sty
+%%  Use with: \documentclass[11pt,twoside,openany]{memoir}
+%%  Compiler: XeLaTeX or LuaLaTeX
+%%
+%%  Options  [pocket]      5 x 8 in mass-market size (default 6 x 9 trade)
+%%           [screen]      coloured links for reading on screen
+%%           [nodropcaps]  plain first paragraphs instead of drop capitals
+%%           [nopaper]     plain white pages (no paper texture)
+%           [nodropcaps]  also turns off the medieval initials
+%           [manuscript]  submission draft: Courier-like, double spaced,
+%%                         wide margins (what agents and editors ask for)
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{manuscript}[2026/12/20 sci-fi fantasy novel style]
+
+\newif\ifms@pocket \newif\ifms@screen \newif\ifms@dropcaps \ms@dropcapstrue
+\newif\ifms@draft
+\newif\ifms@paper \ms@papertrue
+\DeclareOption{nopaper}{\ms@paperfalse}
+\DeclareOption{pocket}{\ms@pockettrue}
+\DeclareOption{screen}{\ms@screentrue}
+\DeclareOption{nodropcaps}{\ms@dropcapsfalse}
+\DeclareOption{manuscript}{\ms@drafttrue\ms@dropcapsfalse}
+\ProcessOptions\relax
+
+%% ---------------------------------------------------------------------
+%%  1. Page
+%% ---------------------------------------------------------------------
+\ifms@draft
+  \RequirePackage[letterpaper, margin=1in, headheight=14pt, twoside=false]{geometry}
+\else\ifms@pocket
+  \RequirePackage[paperwidth=5in, paperheight=8in, inner=0.75in, outer=0.6in,
+    top=0.8in, bottom=0.85in, headheight=14pt, headsep=0.25in,
+    footskip=0.4in, twoside]{geometry}
+\else
+  \RequirePackage[paperwidth=6in, paperheight=9in, inner=0.85in, outer=0.7in,
+    top=0.85in, bottom=0.95in, headheight=14pt, headsep=0.28in,
+    footskip=0.42in, twoside]{geometry}
+\fi\fi
+%  memoir keeps its own "stock" (sheet) size; match it to the page so the
+%  PDF is exactly the book size in every engine.
+\setlength{\stockwidth}{\paperwidth}\setlength{\stockheight}{\paperheight}
+\setlength{\trimtop}{0pt}\setlength{\trimedge}{0pt}
+\ifdefined\pdfpagewidth
+  \setlength{\pdfpagewidth}{\paperwidth}\setlength{\pdfpageheight}{\paperheight}\fi
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\RequirePackage{needspace}
+
+%% ---------------------------------------------------------------------
+%%  2. Type: EB Garamond. Works in pdfLaTeX (Overleaf's default),
+%%     XeLaTeX and LuaLaTeX; the engine is detected automatically.
+%% ---------------------------------------------------------------------
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \ifms@draft\RequirePackage{courier}\renewcommand{\familydefault}{\ttdefault}
+  \else\RequirePackage[osf]{ebgaramond}\fi
+  \renewcommand{\ttdefault}{lmtt}
+  \RequirePackage[protrusion=true, expansion=true, tracking=true, final]{microtype}
+  \newcommand{\ms@capsfont}{\scshape\lsstyle}
+  \newcommand{\ms@CAPSfont}{\scshape\lsstyle}
+  \newcommand{\spacedcaps}[1]{\textls[80]{\scshape #1}}
+  \newcommand{\allcaps}[1]{\textls[140]{\scshape\MakeTextLowercase{#1}}}
+  \newcommand{\ms@lining}{\ifdefined\lfstyle\lfstyle\fi}
+  \newcommand{\ms@initials}{\usefont{U}{yinit}{m}{n}}
+  \newcommand{\ms@mono}{\ttfamily}
+\else
+  \RequirePackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \IfFontExistsTF{EBGaramond-Regular.otf}{%
+    \def\ms@fontargs{EBGaramond}\def\ms@fontopts{Extension=.otf,
+      UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-SemiBold,
+      BoldItalicFont=*-SemiBoldItalic}}{%
+    \def\ms@fontargs{EB Garamond}\def\ms@fontopts{}}
+  \ifms@draft
+    \IfFontExistsTF{Courier Prime}{\setmainfont{Courier Prime}}%
+      {\setmainfont{\ms@fontargs}[]}
+  \else
+    \expandafter\setmainfont\expandafter{\ms@fontargs}[Numbers=OldStyle,
+      Ligatures={TeX,Common}, \ms@fontopts]
+  \fi
+  \edef\ms@tmp{\noexpand\newfontfamily\noexpand\ms@capsfont{\ms@fontargs}%
+    [Letters=SmallCaps, Numbers=OldStyle, LetterSpace=8, \ms@fontopts]}\ms@tmp
+  \edef\ms@tmp{\noexpand\newfontfamily\noexpand\ms@CAPSfont{\ms@fontargs}%
+    [Letters={SmallCaps,UppercaseSmallCaps}, Numbers=OldStyle, LetterSpace=14,
+     \ms@fontopts]}\ms@tmp
+  \edef\ms@tmp{\noexpand\newfontfamily\noexpand\ms@lining{\ms@fontargs}%
+    [Numbers=Lining, \ms@fontopts]}\ms@tmp
+  \newcommand{\spacedcaps}[1]{{\ms@capsfont #1}}
+  \newcommand{\allcaps}[1]{{\ms@CAPSfont #1}}
+  \IfFontExistsTF{Yinit.otf}{\newfontfamily\ms@initials{Yinit.otf}}%
+    {\newcommand{\ms@initials}{\usefont{U}{yinit}{m}{n}}}
+  \IfFontExistsTF{Latin Modern Mono}{\newfontfamily\ms@mono{Latin Modern Mono}}%
+    {\let\ms@mono\ttfamily}
+  \RequirePackage[protrusion=true, final]{microtype}
+\fi
+%  All in EB Garamond.
+%  \display{...}: bold, wide-tracked capitals for headings.
+%  \sanscaps{...}: small, widely tracked capitals for labels.
+\newcommand{\ms@displayfont}{\normalfont\ifdefined\lfstyle\lfstyle\fi}\let\ms@sansfont\ms@displayfont
+%  Titles: the capital A is drawn without its crossbar, as a Garamond V turned
+%  upside down (an upward chevron with the same thick and thin strokes).
+\RequirePackage{xstring}
+\RequirePackage{graphicx}
+\protected\def\ms@Xrot{\rotatebox[origin=c]{180}{V}}
+\newcommand{\display}[1]{{\ms@displayfont\bfseries
+  \StrSubstitute{#1}{a}{\ms@Xrot}[\ms@dta]%
+  \StrSubstitute{\ms@dta}{A}{\ms@Xrot}[\ms@dta]%
+  \ifdefined\textls\textls[320]{\MakeUppercase{\ms@dta}}\else\MakeUppercase{\ms@dta}\fi}}
+\newcommand{\sanscaps}[1]{{\ms@sansfont\ifdefined\textls\textls[260]{\MakeUppercase{#1}}\else\MakeUppercase{#1}\fi}}
+%  Labels that contain a spelled-out number: small caps of lower case.
+\newcommand{\ms@numlabel}[1]{{\ms@sansfont\scshape\ifdefined\textls\textls[260]{#1}\else#1\fi}}
+\RequirePackage{xcolor}
+\definecolor{msgrey}{gray}{0.40}
+%  Accent colour: dark ink (was red). Change here to recolour everything.
+\definecolor{msred}{RGB}{20,20,20}
+\definecolor{msparch}{RGB}{247,241,227}
+\definecolor{msink}{RGB}{58,44,30}
+
+%% ---------------------------------------------------------------------
+%%  3. Running heads: verso author, recto book title; folio at the foot.
+%% ---------------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\newcommand{\ms@head}{\footnotesize\color{black}}
+\fancypagestyle{novel}{\fancyhf{}%
+  \fancyhead[CE]{\ms@head\scriptsize\sanscaps{\ms@author}}%
+  \fancyhead[CO]{\ms@head\scriptsize\sanscaps{\ms@shorttitle}}%
+  \fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\ifms@draft
+  \fancypagestyle{novel}{\fancyhf{}%
+    \fancyhead[R]{\ms@surname\ /\ \ms@shorttitle\ /\ \thepage}%
+    \renewcommand{\headrulewidth}{0pt}}
+\fi
+\fancypagestyle{opener}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{chapter}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{part}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{afterpart}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{cleared}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{empty}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+
+%% ---------------------------------------------------------------------
+%%  4. Book details
+%% ---------------------------------------------------------------------
+\newcommand{\ms@title}{Untitled}\newcommand{\ms@tptitle}{\ms@title}
+\newcommand{\ms@shorttitle}{\ms@title}
+\newcommand{\ms@subtitle}{}\newcommand{\ms@series}{}
+\newcommand{\ms@author}{Anonymous}\newcommand{\ms@surname}{\ms@author}
+\newcommand{\ms@publisher}{}\newcommand{\ms@year}{\the\year}
+\newcommand{\ms@wordcount}{}\newcommand{\ms@contact}{}
+\newcommand{\booktitle}[2][]{\renewcommand{\ms@title}{#2}%
+  \if\relax\detokenize{#1}\relax\renewcommand{\ms@tptitle}{#2}%
+  \else\renewcommand{\ms@tptitle}{#1}\fi}
+\newcommand{\shorttitle}[1]{\renewcommand{\ms@shorttitle}{#1}}
+\newcommand{\booksubtitle}[1]{\renewcommand{\ms@subtitle}{#1}}
+\newcommand{\bookseries}[1]{\renewcommand{\ms@series}{#1}}
+\newcommand{\bookauthor}[2][]{\renewcommand{\ms@author}{#2}%
+  \if\relax\detokenize{#1}\relax\renewcommand{\ms@surname}{#2}%
+  \else\renewcommand{\ms@surname}{#1}\fi}
+\newcommand{\bookpublisher}[1]{\renewcommand{\ms@publisher}{#1}}
+\newcommand{\bookyear}[1]{\renewcommand{\ms@year}{#1}}
+\newcommand{\wordcount}[1]{\renewcommand{\ms@wordcount}{#1}}
+\newcommand{\authorcontact}[1]{\renewcommand{\ms@contact}{#1}}
+\newcommand{\thebooktitle}{\ms@title}
+\newcommand{\thebookauthor}{\ms@author}
+
+%% ---------------------------------------------------------------------
+%%  5. Ornaments
+%% ---------------------------------------------------------------------
+\newcommand{\msstar}{{\color{msred}\tikz[baseline=-0.6ex]\draw[line width=0.35pt] (0,0) circle (0.05);}}
+
+%% ---------------------------------------------------------------------
+%%  6. Front matter
+%% ---------------------------------------------------------------------
+%  \halftitlepage          the title in words
+%  \halftitlepage[file]    a picture instead, 30% of the page height, centred
+%                          on the page (the submission draft keeps the words)
+\newcommand{\halftitlepage}[1][]{\clearpage\thispagestyle{empty}%
+  \ifms@draft\ms@halftitletext\else
+  \if\relax\detokenize{#1}\relax\ms@halftitletext\else
+  \null\begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0] at (current page.center)
+      {\includegraphics[height=0.3\paperheight]{#1}};
+  \end{tikzpicture}\fi\fi\clearpage}
+\newcommand{\ms@halftitletext}{\vspace*{0.28\textheight}%
+  \begin{center}{\large\display{\ms@title}}\end{center}}
+\newcommand{\alsobypage}[1]{\clearpage\thispagestyle{empty}%
+  \vspace*{0.18\textheight}\begin{center}\spacedcaps{also by \ms@author}\par
+  \vspace{1.2em}\itshape #1\end{center}\clearpage}
+%  Full-page cover art on the title page.
+%  Put illustrations/cover-art.png (a cut-out with a transparent background)
+%  and illustrations/cover-art-path.tex (its outline, made by the script in
+%  the guide) in place. The art fills the page; title-page text is white
+%  where it sits on the art and black where it sits on the paper. Delete
+%  the two files for a text-only title page.
+\RequirePackage{tikz}
+\newcommand{\ms@tpblock}[1]{\begin{minipage}{0.94\paperwidth}\centering\color{#1}%
+  \ifx\ms@series\@empty\else{\small\geomcaps{\ms@series}\par}\vspace{1.6em}\fi
+  {\fontsize{44}{56}\selectfont\display{\ms@tptitle}\par}
+  \ifx\ms@subtitle\@empty\else\vspace{1em}{\footnotesize\sanscaps{\ms@subtitle}\par}\fi
+  \vspace{2em}{\small\sanscaps{\ms@author}\par}\end{minipage}}
+\newcommand{\ms@tppub}[1]{{\color{#1}\scriptsize\sanscaps{\ms@publisher}}}
+\newcommand{\ms@coverpage}{%
+  \input{illustrations/cover-art-path.tex}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north,inner sep=0] at (current page.north)
+      {\includegraphics[height=\paperheight]{illustrations/cover-art.png}};
+    \foreach \col/\clipmode in {black/outside,white/inside}{%
+      \begin{scope}[shift={(current page.north west)},even odd rule]
+        \ifx\clipmode\ms@inside
+          \clip \msartpath;
+        \else
+          \clip (0,0) rectangle (\paperwidth,-\paperheight)
+            \msartpath;
+        \fi
+        \node[anchor=north,inner sep=0] at (0.5\paperwidth,-0.34\paperheight)
+          {\ms@tpblock{\col}};
+        \node[anchor=south,inner sep=0] at (0.5\paperwidth,-0.93\paperheight)
+          {\ms@tppub{\col}};
+      \end{scope}}%
+  \end{tikzpicture}}
+\def\ms@inside{inside}
+\newcommand{\fulltitlepage}{\clearpage\thispagestyle{empty}%
+  \ifms@draft\ms@drafttitle\else
+  \IfFileExists{illustrations/cover-art-path.tex}{\ms@coverpage}{%
+  \vspace*{0.14\textheight}
+  \begin{center}
+    \ifx\ms@series\@empty\else{\small\geomcaps{\ms@series}\par}\vspace{1.6em}\fi
+    {\fontsize{30}{42}\selectfont\display{\ms@tptitle}\par}
+    \ifx\ms@subtitle\@empty\else\vspace{1em}{\footnotesize\sanscaps{\ms@subtitle}\par}\fi
+    \vspace{2.5em}%
+    {\small\sanscaps{\ms@author}\par}
+    \vfill{\scriptsize\sanscaps{\ms@publisher}\par}
+  \end{center}}\fi\clearpage}
+%  Draft title page in standard submission layout.
+\newcommand{\ms@drafttitle}{%
+  \noindent\begin{minipage}[t]{0.6\textwidth}\raggedright
+    \ms@author\\ \ms@contact\end{minipage}\hfill
+  \begin{minipage}[t]{0.35\textwidth}\raggedleft
+    \ifx\ms@wordcount\@empty\else About \ms@wordcount\ words\fi\end{minipage}
+  \vspace*{0.3\textheight}\begin{center}\MakeUppercase{\ms@title}\\[1em]
+    by \ms@author\end{center}}
+
+\newenvironment{copyrightpage}{\clearpage\thispagestyle{empty}\null\vfill
+  \begingroup\footnotesize\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0.75\baselineskip}\raggedright}%
+  {\par\endgroup\clearpage}
+%  \begin{logopage}{file}{disclaimers} copyright text \end{logopage}
+%  A small logo at the top with the disclaimers centred beneath it, and the
+%  copyright text left-aligned at the foot of the same page.
+\newlength{\mslogoheight}\setlength{\mslogoheight}{0.2\paperheight}
+\NewDocumentEnvironment{logopage}{m +m}{\clearpage\thispagestyle{empty}\null
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north,inner sep=0,yshift=-0.08\paperheight] at (current page.north)
+      {\begin{minipage}{0.7\paperwidth}\centering\footnotesize
+       \setlength{\parindent}{0pt}\setlength{\parskip}{0.75\baselineskip}%
+       \includegraphics[height=\mslogoheight]{#1}\par\vspace{0.8em}#2\end{minipage}};
+  \end{tikzpicture}\par\vfill
+  \begingroup\footnotesize\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0.75\baselineskip}\raggedright\ignorespaces}%
+  {\par\endgroup\clearpage}
+%  An empty \dedication{} prints nothing, so it leaves no blank page.
+\newcommand{\dedication}[1]{\if\relax\detokenize{#1}\relax\else\ms@dedication{#1}\fi}
+\newcommand{\ms@dedication}[1]{\clearpage\thispagestyle{empty}%
+  \vspace*{0.30\textheight}\begin{center}\itshape #1\end{center}\clearpage}
+\newcommand{\epigraphpage}[2]{\clearpage\thispagestyle{empty}%
+  \vspace*{0.28\textheight}\begin{center}\begin{minipage}{0.75\textwidth}
+  \centering\itshape #1\par\vspace{0.9em}\upshape\small\spacedcaps{#2}%
+  \end{minipage}\end{center}\clearpage}
+
+%  Contents: chapters only, quiet styling.
+\setcounter{tocdepth}{0}
+\renewcommand{\printtoctitle}[1]{\centering{\large\display{#1}}}
+\RequirePackage{multicol}
+\renewcommand{\contentsname}{Index}
+%  The contents page, called Index: centred heading, list in two columns.
+\renewcommand{\tableofcontents}{\@ifstar{\ms@tocpage}{\ms@tocpage}}
+\newcommand{\ms@tocpage}{\clearpage\thispagestyle{empty}\vspace*{0.12\textheight}%
+  \begin{center}{\large\display{\contentsname}}\end{center}\vspace{1.5em}%
+  \begin{multicols}{2}\raggedcolumns\raggedright\@starttoc{toc}\end{multicols}\clearpage}
+\renewcommand{\cftchapterfont}{\normalfont}
+\renewcommand{\cftchapterpagefont}{\normalfont}
+\renewcommand{\cftchapterleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftpartfont}{\normalfont\scshape}
+\renewcommand{\cftpartpagefont}{\normalfont}
+\setlength{\cftbeforechapterskip}{0.25em}
+\setlength{\cftbeforepartskip}{1.2em}
+
+%% ---------------------------------------------------------------------
+%%  7. Parts: "Part One" + title + optional epigraph on its own page.
+%% ---------------------------------------------------------------------
+\renewcommand{\partnamefont}{\normalfont\footnotesize\color{msred}}
+\renewcommand{\partnumfont}{\normalfont\footnotesize\color{msred}}
+\renewcommand{\printpartname}{\partnamefont\ms@numlabel{part}}
+\renewcommand{\printpartnum}{\partnumfont\ms@numlabel{\numtoname{\value{part}}}}
+\renewcommand{\midpartskip}{\par\vspace{1.4em}}
+\renewcommand{\parttitlefont}{\normalfont\fontsize{22}{32}\selectfont}
+\renewcommand{\printparttitle}[1]{\parttitlefont\display{#1}\par
+  \ifx\ms@partepi\@empty\else\par\vspace{2.5em}%
+  \begin{minipage}{0.72\textwidth}\centering\normalfont\normalsize\color{black}\itshape\ms@partepi\par
+  \vspace{0.6em}\upshape\small\spacedcaps{\ms@partepisrc}\end{minipage}\fi
+  \gdef\ms@partepi{}}
+\renewcommand{\beforepartskip}{\null\vskip 0.22\textheight}
+\renewcommand{\afterpartskip}{\vfil\newpage}   % no blank page after a part
+\def\ms@partepi{}\def\ms@partepisrc{}
+%  \partepigraph[Source]{Quote}  — write it just before \part{...}
+\newcommand{\partepigraph}[2][]{\gdef\ms@partepi{#2}\gdef\ms@partepisrc{#1}}
+%  \numtoName (Capitalised) and \numtoname come from memoir.
+%% ---------------------------------------------------------------------
+%%  8. Chapters
+%%     \chapter{Title}       "Chapter One" / TITLE / ornament, sunk start
+%%     \chapter*{Prologue}   unnumbered (prologue, interlude, epilogue)
+%%     \chapterepigraph[Source]{Quote}   after \chapter
+%%     \scenehead{Place}{Date}            optional POV / location line
+%% ---------------------------------------------------------------------
+\makechapterstyle{novel}{%
+  \setlength{\beforechapskip}{0.12\textheight}%
+  \renewcommand{\chapterheadstart}{\vspace*{\beforechapskip}}%
+  \renewcommand{\printchaptername}{}%
+  \renewcommand{\chapternamenum}{}%
+  \renewcommand{\printchapternum}{\centering\normalfont\scriptsize
+    \color{msred}\ms@numlabel{chapter \numtoname{\value{chapter}}}}%
+  \renewcommand{\afterchapternum}{\par\vspace{0.9em}}%
+  \renewcommand{\printchapternonum}{\centering}%
+  \renewcommand{\chaptitlefont}{\normalfont\fontsize{18}{26}\selectfont}%
+  \renewcommand{\printchaptertitle}[1]{\centering\chaptitlefont\display{##1}\par\vspace{1em}}%
+  \setlength{\afterchapskip}{2.2em}%
+}
+\chapterstyle{novel}
+\aliaspagestyle{chapter}{opener}
+\newcommand{\chapterepigraph}[2][]{%
+  \begin{center}\begin{minipage}{0.78\textwidth}\centering\small\itshape
+  #2\par\if\relax\detokenize{#1}\relax\else\vspace{0.4em}\upshape
+  \footnotesize\spacedcaps{#1}\fi\end{minipage}\end{center}\vspace{1.2em}}
+\newcommand{\scenehead}[2]{%
+  \begin{center}\scriptsize\sanscaps{#1}%
+  \if\relax\detokenize{#2}\relax\else\\[0.2em]\footnotesize\itshape #2\fi
+  \end{center}\vspace{0.6em}}
+
+%  Drop capital: \dropcap{T}{he first words} rest of paragraph...
+\RequirePackage{lettrine}
+\setlength{\DefaultNindent}{0.3em}\setcounter{DefaultLines}{3}
+%  Medieval decorated initials (Yinit, ships with TeX Live and Overleaf).
+\renewcommand{\LettrineFontHook}{\ms@initials}
+\renewcommand{\LettrineTextFont}{\ms@capsfont}
+%  Keep the opening paragraph at least three lines long; anything after it
+%  (box, scene break, picture) is pushed clear of the capital.
+\newcommand{\dropcap}[2]{\ifms@dropcaps\lettrine{#1}{#2}\else
+  \noindent\spacedcaps{#1#2}\fi}
+
+%  Scene break: ornament with space. \scenebreak or \pfbreak style.
+\newcommand{\scenebreak}{\par\needspace{3\baselineskip}%
+  \vspace{0.8\baselineskip}{\centering\msstar\hspace{1em}\msstar\hspace{1em}%
+  \msstar\par}\vspace{0.8\baselineskip}\noindent\ignorespaces}
+%  First words after a scene break in small caps: \sc{The hall} was empty.
+\newcommand{\leadin}[1]{\spacedcaps{#1}}
+
+%% ---------------------------------------------------------------------
+%%  9. In-world text
+%%     letter / missive       framed parchment box with italic body
+%%     prophecy               centred italic verse (\\ between lines)
+%%     \tele{...}             telepathy / inner voice: italic
+%%     \runic{...}            a phrase in an invented tongue: spaced caps
+%% ---------------------------------------------------------------------
+\RequirePackage[most]{tcolorbox}
+%  Double-lined corner marks, only at the top-right and bottom-left corners:
+%  a thin outer line and a thick inner line, each tapering to a sharp point.
+%  The horizontal arms are long and the vertical arms short.
+\newcommand{\ms@harm}[5]{% anchor, x0, x1, y, width: horizontal tapered arm
+  \fill[black] ([shift={(#2,#4+#5/2)}]#1)--([shift={(#2,#4-#5/2)}]#1)--([shift={(#3,#4)}]#1)--cycle;}
+\newcommand{\ms@varm}[5]{% anchor, x, y0, y1, width: vertical tapered arm
+  \fill[black] ([shift={(#2+#5/2,#3)}]#1)--([shift={(#2-#5/2,#3)}]#1)--([shift={(#2,#4)}]#1)--cycle;}
+\newcommand{\ms@cornerTR}{%
+  \ms@harm{frame.north east}{0pt}{-8em}{0pt}{0.7pt}%
+  \ms@varm{frame.north east}{0pt}{0pt}{-3.2em}{0.7pt}%
+  \ms@harm{frame.north east}{-3.4pt}{-7em}{-3.4pt}{2.2pt}%
+  \ms@varm{frame.north east}{-3.4pt}{-3.4pt}{-2.4em}{2.2pt}}
+\newcommand{\ms@cornerBL}{%
+  \ms@harm{frame.south west}{0pt}{8em}{0pt}{0.7pt}%
+  \ms@varm{frame.south west}{0pt}{0pt}{3.2em}{0.7pt}%
+  \ms@harm{frame.south west}{3.4pt}{7em}{3.4pt}{2.2pt}%
+  \ms@varm{frame.south west}{3.4pt}{3.4pt}{2.4em}{2.2pt}}
+\newtcolorbox{missive}[1][]{enhanced, breakable, frame hidden, interior hidden, arc=0pt,
+  left=1.4em, right=1.4em,
+  top=1em, bottom=1em, fontupper=\itshape\small,
+  before skip=1.4em, after skip=1.4em,
+  %  Corner frame: only the top-right and bottom-left corners are drawn,
+  %  each with one long and one short arm, leaving the other two corners open.
+  overlay unbroken={\ms@cornerTR\ms@cornerBL},
+  overlay first={\ms@cornerTR}, overlay last={\ms@cornerBL},
+  title={#1}, coltitle=msink, fonttitle=\ms@capsfont,
+  attach title to upper, after title={\par\vspace{0.4em}}}
+\newenvironment{prophecy}{\par\vspace{1em}\begingroup\centering\itshape
+  \setlength{\parskip}{0pt}}{\par\endgroup\vspace{1em}\noindent\ignorespaces}
+\newcommand{\tele}[1]{\textit{#1}}
+\newcommand{\runic}[1]{\spacedcaps{#1}}
+
+%% ---------------------------------------------------------------------
+%% 10. Tabletop (D&D-flavoured) material for appendices or chapters
+%%     \begin{statblock}{Name}{Size type, alignment} ... \end{statblock}
+%%       \statline{Armor Class}{15 (scale)}
+%%       \abilities{16}{12}{14}{8}{10}{6}
+%%       \statrule
+%%       \trait{Keen Smell.}{It has advantage on...}
+%%       \actions
+%%     \begin{dramatispersonae} \character{Name}{who they are} \end{...}
+%%     \begin{lexicon} \term{Word}{(pron.) meaning} \end{lexicon}
+%% ---------------------------------------------------------------------
+%  Thick outer bars of a stat block: flat in the middle, ending in sharp points.
+\newcommand{\ms@sbbar}[2]{\fill[msred] (#1)
+  --([shift={(1.6em,1.25pt)}]#1)--([shift={(-1.6em,1.25pt)}]#2)--(#2)
+  --([shift={(-1.6em,-1.25pt)}]#2)--([shift={(1.6em,-1.25pt)}]#1)--cycle;}
+\newtcolorbox{statblock}[2]{enhanced, frame hidden, interior hidden, arc=0pt,
+  overlay={\ms@sbbar{frame.north west}{frame.north east}%
+    \ms@sbbar{frame.south west}{frame.south east}},
+  left=0.9em, right=0.9em, top=0.6em, bottom=0.6em, before skip=1.4em,
+  after skip=1.4em, fontupper=\small\ms@lining\setlength{\parindent}{0pt},
+  title={{\large\color{msred}\display{#1}}\par
+    {\normalfont\footnotesize\itshape #2}},
+  coltitle=black, attach title to upper,
+  after title={\par\statrule}}
+\newcommand{\statrule}{\par\vspace{0.25em}{\color{msred}\hrule height 0.8pt}%
+  \vspace{0.35em}}
+\newcommand{\statline}[2]{\textbf{\color{msred}#1}\enspace #2\par}
+\newcommand{\ms@mod}[1]{\ifnum#1<10 \number\numexpr(#1-11)/2\relax\else
+  +\number\numexpr(#1-10)/2\relax\fi}
+\newcommand{\ms@abil}[2]{\begin{tabular}{@{}c@{}}\textbf{\color{msred}\footnotesize #1}\\
+  #2 (\ms@mod{#2})\end{tabular}}
+\newcommand{\abilities}[6]{\statrule\noindent\hfill
+  \ms@abil{STR}{#1}\hfill\ms@abil{DEX}{#2}\hfill\ms@abil{CON}{#3}\hfill
+  \ms@abil{INT}{#4}\hfill\ms@abil{WIS}{#5}\hfill\ms@abil{CHA}{#6}\hfill
+  \null\par\statrule}
+\newcommand{\trait}[2]{\textbf{\itshape #1} #2\par\vspace{0.3em}}
+\newcommand{\actions}{\par\vspace{0.6em}{\footnotesize\color{msred}\sanscaps{actions}\par}%
+  \vspace{0.2em}{\color{msred}\hrule height 0.4pt}\vspace{0.5em}}
+
+
+
+%% ---------------------------------------------------------------------
+%%  Geometric monoline capitals (original drawing, vector): \geomcaps{Text}
+%%  Used for the series line above the title and legendary action names.
+%%  Glyph = macro \ms@gm@<LETTER>{width}{drawing}; unknown characters fall
+%%  back to the heading face.
+%% ---------------------------------------------------------------------
+\RequirePackage{tikz}
+\newcommand{\ms@gmdef}[3]{\expandafter\gdef\csname ms@gm@#1\endcsname{#2}%
+  \expandafter\gdef\csname ms@gw@#1\endcsname{#3}}
+\ms@gmdef{A}{(0,0)--(.4,1)--(.8,0)}{.8}
+\ms@gmdef{B}{(0,0)--(0,1)--(.3,1) arc[start angle=90,end angle=-90,radius=.25]--(0,.5) (.3,.5) arc[start angle=90,end angle=-90,radius=.25]--(0,0)}{.55}
+\ms@gmdef{C}{(.85,.85) arc[start angle=45,end angle=315,radius=.5]}{.95}
+\ms@gmdef{D}{(0,1)--(0,0) (0,1)--(.4,1) arc[start angle=90,end angle=-90,radius=.5]--(0,0)}{.9}
+\ms@gmdef{E}{(.7,1)--(0,1)--(0,0)--(.7,0) (0,.5)--(.5,.5)}{.7}
+\ms@gmdef{F}{(.7,1)--(0,1)--(0,0) (0,.5)--(.5,.5)}{.7}
+\ms@gmdef{G}{(.85,.85) arc[start angle=45,end angle=360,radius=.5]--(.55,.5)}{1}
+\ms@gmdef{H}{(0,0)--(0,1) (.7,0)--(.7,1) (0,.5)--(.7,.5)}{.7}
+\ms@gmdef{I}{(0,0)--(0,1)}{0}
+\ms@gmdef{J}{(.5,1)--(.5,.3) arc[start angle=0,end angle=-180,radius=.25]}{.5}
+\ms@gmdef{K}{(0,0)--(0,1) (.6,1)--(0,.4) (.2,.55)--(.6,0)}{.6}
+\ms@gmdef{L}{(0,1)--(0,0)--(.6,0)}{.6}
+\ms@gmdef{M}{(0,0)--(0,1)--(.45,.3)--(.9,1)--(.9,0)}{.9}
+\ms@gmdef{N}{(0,0)--(0,.65) arc[start angle=180,end angle=0,radius=.35]--(.7,0)}{.7}
+\ms@gmdef{O}{(.5,.5) circle[radius=.5]}{1}
+\ms@gmdef{P}{(0,0)--(0,1)--(.35,1) arc[start angle=90,end angle=-90,radius=.27]--(0,.46)}{.62}
+\ms@gmdef{Q}{(.5,.5) circle[radius=.5] (.65,.28)--(.95,-.08)}{1}
+\ms@gmdef{R}{(0,0)--(0,1)--(.35,1) arc[start angle=90,end angle=-90,radius=.27]--(0,.46) (.25,.46)--(.65,0)}{.65}
+\ms@gmdef{S}{(.65,.9) .. controls (.4,1.06) and (.02,.96) .. (.02,.73) .. controls (.02,.5) and (.65,.5) .. (.65,.27) .. controls (.65,.04) and (.25,-.06) .. (0,.1)}{.65}
+\ms@gmdef{T}{(0,1)--(.8,1) (.4,1)--(.4,0)}{.8}
+\ms@gmdef{U}{(0,1)--(0,.35) arc[start angle=180,end angle=360,radius=.35]--(.7,1)}{.7}
+\ms@gmdef{V}{(0,1)--(.4,0)--(.8,1)}{.8}
+\ms@gmdef{W}{(0,1)--(.3,0)--(.55,.7)--(.8,0)--(1.1,1)}{1.1}
+\ms@gmdef{X}{(0,0)--(.8,1) (0,1)--(.8,0)}{.8}
+\ms@gmdef{Y}{(0,1)--(.4,.5)--(.8,1) (.4,.5)--(.4,0)}{.8}
+\ms@gmdef{Z}{(0,1)--(.7,1)--(0,0)--(.7,0)}{.7}
+\newcommand{\ms@gmdraw}[1]{\begin{tikzpicture}[x=0.72em,y=0.72em,line width=0.085em,
+    line cap=round,line join=round,color=.]
+  \path[use as bounding box] (-0.05,-0.1) rectangle (\csname ms@gw@#1\endcsname+0.05,1.1);
+  \draw \csname ms@gm@#1\endcsname;\end{tikzpicture}}
+\newcount\ms@gci \newcount\ms@gcn
+\newcommand{\geomcaps}[1]{\begingroup
+  \StrLen{#1}[\ms@gcl]\ms@gcn=\ms@gcl\relax \ms@gci=0
+  \loop\ifnum\ms@gci<\ms@gcn \advance\ms@gci by 1
+    \StrChar{#1}{\ms@gci}[\ms@gcc]%
+    \uppercase\expandafter{\expandafter\def\expandafter\ms@gck\expandafter{\ms@gcc}}%
+    \ifx\ms@gcc\space\hspace{0.7em}\else
+    \@ifundefined{ms@gm@\ms@gck}{\ms@gcc\kern0.12em}{\ms@gmdraw{\ms@gck}\kern0.3em}\fi
+  \repeat\endgroup}
+
+%  Legendary actions: the name in geometric capitals
+%  (same as the chapter titles), a black bar, then the description.
+%    \legendary{Name}{Description}
+\newcommand{\ms@fourstar}{\begin{tikzpicture}[baseline=0.25em,x=0.85em,y=0.85em]\fill[black]
+  (0.7,1.4)--++(0.17,-0.53)--++(0.53,-0.17)--++(-0.53,-0.17)--++(-0.17,-0.53)
+  --++(-0.17,0.53)--++(-0.53,0.17)--++(0.53,0.17)--cycle;\end{tikzpicture}}
+\newcommand{\legendary}[2]{\par\vspace{0.7em}\noindent
+  {\small\geomcaps{#1}\par}%
+  \vspace{0.1em}{\color{black}\hrule height 1.6pt}\vspace{0.4em}%
+  {\color{black}#2\par}}
+
+\newenvironment{dramatispersonae}{\par\begingroup\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0.45em}\leftskip=1.4em}{\par\endgroup}
+\newcommand{\factionhead}[1]{\par\vspace{0.8em}{\hskip-1.4em\footnotesize\sanscaps{#1}}\par}
+\newcommand{\character}[2]{\hskip-1.4em\spacedcaps{#1}\enspace\textemdash\enspace #2\par}
+\newenvironment{lexicon}{\par\begingroup\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0.4em}\leftskip=1.4em}{\par\endgroup}
+\newcommand{\term}[2]{\hskip-1.4em\textbf{#1}\enspace #2\par}
+
+%% ---------------------------------------------------------------------
+%% 11. Illustrations and maps (same as the chapbook)
+%%     \plate[Caption]{file}          full-page plate on the next page
+%%     \mapplate[Title]{file}         full page map, landscape if wide
+%%     \illustration[Caption]{file}   image in the text, right here
+%%     \chapterart{file}              small vignette above a chapter title
+%%     Missing files print a framed placeholder with their name.
+%% ---------------------------------------------------------------------
+\RequirePackage{graphicx}
+\graphicspath{{illustrations/}}
+\newcommand{\ms@image}[3]{%
+  \IfFileExists{#3}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}{%
+    \IfFileExists{illustrations/#3}%
+      {\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}%
+      {\fbox{\parbox[c][#2][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{%
+        \centering\footnotesize\color{msgrey}\allcaps{Illustration}\\[0.4em]
+        \texttt{\detokenize{#3}}}}}}}
+\newcommand{\ms@caption}[1]{\if\relax\detokenize{#1}\relax\else
+  \par\vspace{0.8em}{\small\itshape #1\par}\fi}
+\NewDocumentCommand{\plate}{O{} m}{\begin{figure}[p]\thispagestyle{empty}%
+  \centering\ms@image{\textwidth}{0.86\textheight}{#2}\ms@caption{#1}\end{figure}}
+\NewDocumentCommand{\mapplate}{O{} m}{\clearpage\thispagestyle{empty}%
+  \if\relax\detokenize{#1}\relax\else
+  \begin{center}\display{#1}\end{center}\vspace{0.5em}\fi
+  \begin{center}\ms@image{\textwidth}{0.88\textheight}{#2}\end{center}\clearpage}
+%  \landscapemap{file}: a landscape page (the page turns on its side) holding
+%  a map drawn as a transparent vector (PDF or PNG) over the paper background.
+\RequirePackage{pdflscape}
+\newcommand{\landscapemap}[1]{\clearpage
+  \begin{landscape}\thispagestyle{empty}%
+  \null\vfill\noindent\hbox to\linewidth{\hss\smash{\ms@image{0.86\paperheight}{0.8\paperwidth}{#1}}\hss}\vfill\null
+  \end{landscape}\clearpage}
+\newlength{\msillustrationheight}\setlength{\msillustrationheight}{0.32\textheight}
+\NewDocumentCommand{\illustration}{O{} m}{\par
+  \needspace{\dimexpr\msillustrationheight+3\baselineskip\relax}%
+  \begin{center}\ms@image{0.85\linewidth}{\msillustrationheight}{#2}%
+  \ms@caption{#1}\end{center}}
+\newcommand{\chapterart}[1]{\vspace*{-0.06\textheight}\begin{center}
+  \ms@image{0.4\textwidth}{0.12\textheight}{#1}\end{center}\vspace{-1em}}
+
+%% ---------------------------------------------------------------------
+%% 11b. Two-column areas
+%%     \begin{tcu} ... \end{tcu}  upper half of a new page in two columns;
+%%                                 ordinary text continues below it
+%%     \begin{tcl} ... \end{tcl}  lower half of the page in two columns
+%%                                 (moves to the next page if less than
+%%                                 half a page is left); next text starts
+%%                                 on a new page
+%%     \begin{tcf} ... \end{tcf}  two columns on a fresh page; runs on to
+%%                                 as many pages as it needs
+%%     The half-page areas are a fixed height: what does not fit is cut
+%%     off with an "Overfull" warning, so keep them to half a page.
+%% ---------------------------------------------------------------------
+\setlength{\columnsep}{1.6em}
+\newlength{\mshalfpage}\setlength{\mshalfpage}{0.47\textheight}
+\newcommand{\ms@tcopen}{\begin{multicols}{2}\setlength{\parindent}{1.3em}}
+\newenvironment{tcu}{\clearpage\noindent
+  \begin{minipage}[t][\mshalfpage][t]{\textwidth}\ms@tcopen}
+  {\end{multicols}\end{minipage}\par\vspace{0.03\textheight}}
+\newenvironment{tcl}{\par\needspace{0.5\textheight}\vspace*{\fill}\noindent
+  \begin{minipage}[b][\mshalfpage][t]{\textwidth}\ms@tcopen}
+  {\end{multicols}\end{minipage}\clearpage}
+\newenvironment{tcf}{\clearpage\ms@tcopen}{\end{multicols}\clearpage}
+
+%% ---------------------------------------------------------------------
+%% 12. Back matter
+%% ---------------------------------------------------------------------
+\newcommand{\backsection}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}}
+\newcommand{\appendixsection}[2]{\chapter*{#2}%
+  \addcontentsline{toc}{chapter}{Appendix #1: #2}%
+  \vspace*{-2.2em}\begin{center}\small\spacedcaps{appendix #1}\end{center}\vspace{1em}}
+\newcommand{\colophon}[1]{\clearpage\thispagestyle{empty}\null\vfill
+  \begin{center}\footnotesize #1\end{center}}
+
+%% ---------------------------------------------------------------------
+%% 13. Draft mode: double spacing, plain everything
+%% ---------------------------------------------------------------------
+\ifms@draft
+  \DoubleSpacing
+  \setlength{\parindent}{0.5in}
+  \renewcommand{\scenebreak}{\par\vspace{\baselineskip}\centerline{\#}%
+    \vspace{\baselineskip}\noindent\ignorespaces}
+\fi
+
+%% ---------------------------------------------------------------------
+%% 13b. Paper texture behind every page: illustrations/paper-background.jpg
+%%      (on by default in every layout; turn off with [nopaper])
+%% ---------------------------------------------------------------------
+\newcommand{\mspaperfile}{paper-background}
+\ifms@paper
+  \AddToHook{shipout/background}{\IfFileExists{illustrations/paper-background.jpg}%
+    {\put(0,-\paperheight){\includegraphics[width=\paperwidth,
+      height=\paperheight]{\mspaperfile}}}{}}
+\fi
+
+%% ---------------------------------------------------------------------
+%% 14. Links
+%% ---------------------------------------------------------------------
+\RequirePackage{hyperref}
+\ifms@screen\hypersetup{colorlinks, linkcolor=msred, urlcolor=msred}
+\else\hypersetup{hidelinks}\fi
+\urlstyle{same}
+\hypersetup{bookmarksnumbered=false, pdfdisplaydoctitle=true}
+\AtBeginDocument{\hypersetup{pdftitle={\ms@title}, pdfauthor={\ms@author}}}
+\pagestyle{novel}
+\endinput
