@@ -539,14 +539,21 @@
   \if\relax\detokenize{#1}\relax\else
   \begin{center}\display{#1}\end{center}\vspace{0.5em}\fi
   \begin{center}\ms@image{\textwidth}{0.88\textheight}{#2}\end{center}\clearpage}
-%  \landscapemap{file}: a landscape page (the page turns on its side) holding
-%  a map drawn as a transparent vector (PDF or PNG) over the paper background.
+%  \landscapemap{file}: a landscape page (the page turns on its side) filled
+%  edge to edge by the map. A map of another shape is centred and trimmed.
 \RequirePackage{pdflscape}
+\newsavebox{\ms@mapbox}
+\newcommand{\ms@fullmap}[1]{%
+  \sbox{\ms@mapbox}{\includegraphics[width=\paperheight]{#1}}%
+  \ifdim\ht\ms@mapbox<\paperwidth
+    \sbox{\ms@mapbox}{\includegraphics[height=\paperwidth]{#1}}\fi
+  \usebox{\ms@mapbox}}
 \newcommand{\landscapemap}[1]{\clearpage
   \begin{landscape}\thispagestyle{empty}%
   \AddToHookNext{shipout/foreground}{% centred on the sheet, whatever the margins
     \put(0.5\paperwidth,-0.5\paperheight){\makebox(0,0){\rotatebox{90}{%
-      \ms@image{0.86\paperheight}{0.8\paperwidth}{#1}}}}}%
+      \IfFileExists{illustrations/#1}{\ms@fullmap{#1}}{%
+        \ms@image{0.86\paperheight}{0.8\paperwidth}{#1}}}}}}%
   \null
   \end{landscape}\clearpage}
 \newlength{\msillustrationheight}\setlength{\msillustrationheight}{0.32\textheight}
