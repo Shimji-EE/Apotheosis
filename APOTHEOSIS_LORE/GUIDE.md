@@ -125,7 +125,7 @@ A stat block never splits across two pages. If it doesn't fit, it moves to the n
 - **Height of the half-page columns:** `\setlength{\mshalfpage}{0.47\textheight}`.
 
 ## Landscape map page
-`\landscapemap{map-landscape}` turns the page on its side and places your map (PDF or PNG with a transparent background, in `illustrations/`) over the paper background. Put it where the epigraph would go (after the dedication).
+`\landscapemap{map-landscape.jpg}` turns the page on its side and fills it edge to edge with your map (PDF, PNG or JPG, in `illustrations/`; give the file name with its extension). A 3:2 image fits exactly; any other shape is centred and trimmed. Put it where the epigraph would go (after the dedication).
 
 ## Geometric capitals
 `\geomcaps{Text}` sets text in the thin monoline geometric capitals (drawn as vectors, original design: barless chevron A, arched N). The series line above the title and the legendary action names use it. Characters it has no glyph for (digits, punctuation) fall back to the heading face.
