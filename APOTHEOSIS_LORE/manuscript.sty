@@ -544,7 +544,10 @@
 \RequirePackage{pdflscape}
 \newcommand{\landscapemap}[1]{\clearpage
   \begin{landscape}\thispagestyle{empty}%
-  \null\vfill\noindent\hbox to\linewidth{\hss\smash{\ms@image{0.86\paperheight}{0.8\paperwidth}{#1}}\hss}\vfill\null
+  \AddToHookNext{shipout/foreground}{% centred on the sheet, whatever the margins
+    \put(0.5\paperwidth,-0.5\paperheight){\makebox(0,0){\rotatebox{90}{%
+      \ms@image{0.86\paperheight}{0.8\paperwidth}{#1}}}}}%
+  \null
   \end{landscape}\clearpage}
 \newlength{\msillustrationheight}\setlength{\msillustrationheight}{0.32\textheight}
 \NewDocumentCommand{\illustration}{O{} m}{\par
